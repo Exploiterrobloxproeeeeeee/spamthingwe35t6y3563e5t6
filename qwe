@@ -1,0 +1,100 @@
+--// Clean Toggleable Earrape GUI
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local VRService = game:GetService("VRService")
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+local isSpamming = false
+local connection = nil
+
+-- Remove old GUI if it exists
+if playerGui:FindFirstChild("EarrapeToggleGUI") then
+	playerGui.EarrapeToggleGUI:Destroy()
+end
+
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "EarrapeToggleGUI"
+screenGui.ResetOnSpawn = false
+screenGui.Parent = playerGui
+
+-- Main Frame (smaller & cleaner)
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0, 160, 0, 90)
+frame.Position = UDim2.new(1, -180, 0.5, -45)  -- Top-right corner
+frame.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+frame.BorderSizePixel = 0
+frame.Active = true
+frame.Draggable = true
+frame.Parent = screenGui
+
+local uiCorner = Instance.new("UICorner")
+uiCorner.CornerRadius = UDim.new(0, 12)
+uiCorner.Parent = frame
+
+-- Title
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, 0, 0.4, 0)
+title.BackgroundTransparency = 1
+title.Text = "Sound Spamemer"
+title.TextColor3 = Color3.fromRGB(255, 60, 60)
+title.TextScaled = true
+title.Font = Enum.Font.GothamBold
+title.Parent = frame
+
+-- Toggle Button
+local button = Instance.new("TextButton")
+button.Size = UDim2.new(1, -20, 0.5, -10)
+button.Position = UDim2.new(0, 10, 0.45, 0)
+button.BackgroundColor3 = Color3.fromRGB(170, 0, 0)
+button.Text = "OFF"
+button.TextColor3 = Color3.new(1, 1, 1)
+button.TextScaled = true
+button.Font = Enum.Font.GothamBold
+button.Parent = frame
+
+local btnCorner = Instance.new("UICorner")
+btnCorner.CornerRadius = UDim.new(0, 10)
+btnCorner.Parent = button
+
+-- Spam Function
+local function startSpam()
+	if connection then return end
+	
+	connection = RunService.Heartbeat:Connect(function()
+		if not isSpamming then
+			connection:Disconnect()
+			connection = nil
+			return
+		end
+		
+		for _ = 1, 6 do
+			if VRService.VREnabled then
+				player.VREvents.PlaySound:FireServer("JetpackOff", true)
+				player.VREvents.PlaySound:FireServer("HardGroundImpact", true)
+				player.VREvents.PlaySound:FireServer("GroundImpact", true)
+				player.VREvents.PlaySound:FireServer("Boing", true)
+				player.VREvents.PlaySound:FireServer("Fall", true)
+			end
+		end
+	end)
+end
+
+-- Toggle
+local function toggle()
+	isSpamming = not isSpamming
+	
+	if isSpamming then
+		button.Text = "ON"
+		button.BackgroundColor3 = Color3.fromRGB(0, 170, 0)
+		startSpam()
+	else
+		button.Text = "OFF"
+		button.BackgroundColor3 = Color3.fromRGB(170, 0, 0)
+	end
+end
+
+button.MouseButton1Click:Connect(toggle)
+
+print("✅ Loaded Sound Spammer")
